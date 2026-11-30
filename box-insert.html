@@ -19,7 +19,10 @@
   .ui.cards{width:760px;padding:12px;border-radius:24px;background:rgba(243,242,238,.95)}
   .cards-status{flex-basis:100%;font-size:12px;color:#8a8a8a;text-align:center}
   .ui.cards button{height:34px;padding:0 14px;font-size:13px}
-  .ui.cards .placement{flex-basis:100%;display:flex;justify-content:center;margin-top:4px}
+  .ui.cards .placement{flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px}
+  .fill-choice{display:inline-flex;align-items:center;gap:6px}
+  .fill-label{font-size:12px;color:#8a8a8a;margin-right:2px}
+  .ui.cards .fill-choice button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
   .variant-control{display:inline-flex;align-items:center;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
   .variant-control.is-active{background:var(--ink)}
   .ui.cards .variant-control .variant-label{padding-right:8px;background:transparent;box-shadow:none}
@@ -39,7 +42,7 @@ if(location.protocol==='file:')location.replace('http://localhost:8765/box-inser
 </head>
 <body>
 <div class="load" id="load">Загружаю модель…</div>
-<div class="ui cards" id="cards"><div class="cards-status" id="cardStatus" role="status">Загружаю открытку…</div><div class="placement"><button id="cardsBtn" aria-pressed="false">Положить в коробку</button></div></div>
+<div class="ui cards" id="cards"><div class="cards-status" id="cardStatus" role="status">Загружаю открытку…</div><div class="placement"><button id="cardsBtn" aria-pressed="true">Достать открытку</button><span class="fill-choice" role="group" aria-label="Стенки внутри"><span class="fill-label">Стенки внутри</span><button class="g" data-fill="yellow" aria-pressed="true">Жёлтые</button><button class="g" data-fill="orange" aria-pressed="false">Оранжевые</button></span></div></div>
 <script type="module">
 import * as THREE from 'three';
 import {RoomEnvironment} from './vendor/three/RoomEnvironment.js';
@@ -60,18 +63,18 @@ document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const pm=new THREE.PMREMGenerator(renderer);
 scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
-scene.environmentIntensity=.25;
+scene.environmentIntensity=.08;
 
 const cam=new THREE.PerspectiveCamera(30,1,10,6000);
 cam.position.set(370,920,920);
 
 /* свет ровный: крышка и стенки одного тона, как в печати */
-const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(-380,900,520);
+const sun=new THREE.DirectionalLight(0xffffff,.1);sun.position.set(-380,900,520);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=6;sun.shadow.bias=-.0004;
 Object.assign(sun.shadow.camera,{left:-500,right:500,top:500,bottom:-500,near:100,far:2200});
 scene.add(sun);
 scene.add(new THREE.HemisphereLight(0xffffff,0xf2eee2,.9));
-scene.add(new THREE.AmbientLight(0xffffff,.55));
+scene.add(new THREE.AmbientLight(0xffffff,1.35));
 
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.16}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
@@ -95,10 +98,15 @@ const saturate=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.repla
   diffuseColor.rgb=clamp(mix(vec3(l),diffuseColor.rgb,${SAT.toFixed(2)}),0.,1.);`)};return m};
 /* снаружи 3275:12680 (без паттерна в карманах); внутри: 1 — 3259:26481 крупный паттерн, 2 — 3330:14677 мелкий паттерн 60% */
 const OUT=tex('outer5.jpg?rev=84a0c5e88023'); /* текущая печать: штамп на магнитах, бумаги 8 и 4–5 */
-const INN=tex('inner5.jpg?rev=5e947aa33de9'); /* текущая печать: бумага 10 + полоса 40 мм над ложементом */
+/* внутри без паттерна: стенки залиты одним цветом — два варианта на выбор клиента (30.11); в жёлтом варианте и оборот крышки жёлтый (вариант 3751:38135 в Фигме), в оранжевом — как в печати */
+const INN_FILL={yellow:'inner5-yellow.jpg?rev=5e6269376847',orange:'inner5-orange.jpg?rev=2e8852bdf4c4'};
+const innTex={};const INN=innTex.yellow=tex(INN_FILL.yellow);
 const mOut=saturate(new THREE.MeshStandardMaterial({map:OUT,roughness:.85,metalness:0}));
 const mIn=saturate(new THREE.MeshStandardMaterial({map:INN,roughness:.9,metalness:0}));
 const mEdge=new THREE.MeshStandardMaterial({color:EDGE,roughness:.95});
+for(const b of document.querySelectorAll('[data-fill]'))b.addEventListener('click',()=>{
+  const f=b.dataset.fill;mIn.map=innTex[f]||(innTex[f]=tex(INN_FILL[f]));mIn.needsUpdate=true;
+  for(const o of document.querySelectorAll('[data-fill]'))o.setAttribute('aria-pressed',String(o===b));invalidate()});
 
 /* четырёхугольник: углы в мм ↔ углы на развёртке в пикселях (a,b,c,d по кругу) */
 function quad(mat,pts,px,off){
@@ -306,7 +314,7 @@ const packedCard=new THREE.Mesh(new THREE.BoxGeometry(105,148,.6),[mPaper,mPaper
 // A6 105×148 мм лежит на ложементе слева от корпуса устройства 110,2×129,2 мм.
 packedCard.rotation.x=-Math.PI/2;packedCard.position.set(discCX,T+IN_H+1,0);
 packedCard.castShadow=packedCard.receiveShadow=true;packedCard.visible=false;box.add(packedCard);
-let cardsOn=true;
+let cardsOn=false; /* при открытии открытка уже лежит в коробке */
 function layoutCards(){
   const D=900, a=innerWidth/innerHeight, vh=2*D*Math.tan(THREE.MathUtils.degToRad(ovCam.fov/2)), vw=vh*a;
   // Нижняя граница открыток всегда на 24 px выше панели, включая переносы кнопок.
