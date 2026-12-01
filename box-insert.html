@@ -249,9 +249,9 @@ const mFoam=new THREE.MeshStandardMaterial({color:0x161616,roughness:.92,metalne
 /* Варианты: по умолчанию прежние лица и обороты (set-fN / set-bN).
    «Светлый вариант» — лица и обороты в оттенках устройства (tex/card/dev-fN / dev-bN, секция «Новые варианты» в Фигме).
    «Коробка спереди» есть только в светлом, «Полный KV» и «Сокращённый KV» — только в тёмном. */
-const CARDS=[['Коробка спереди','5','light'],['Полный KV','1','dark'],['Сокращённый KV','2','dark'],['3D-коробка ♫','3','both'],['3D-коробка ♪','4','both']];
+const CARDS=[['3D-коробка ♪','4','dark'],['Полный KV','1','dark']]; /* 01.12: оставлены только эти два */
 const cardTex=new Map();
-const CARD_REVS={"set-f1":"5a4cc99b23ed","set-b1":"079fe17731a8","set-f2":"46c4f3fe2dba","set-b2":"9a9b7746f71e","set-f3":"5a08744d958e","set-b3":"af1407d07287","set-f4":"23edeaca6e2c","set-b4":"632935c60550","dev-f3":"7637f97dbacb","dev-b3":"03f1b164efdc","dev-f4":"213233dd113f","dev-b4":"207e6c5b0c1c","dev-f5":"51e72759ebc3","dev-b5":"402d38a29bf9"};
+const CARD_REVS={"set-f1":"5a4cc99b23ed","set-b1":"079fe17731a8","set-f2":"46c4f3fe2dba","set-b2":"9a9b7746f71e","set-f3":"5a08744d958e","set-b3":"af1407d07287","set-f4":"cc7af6f886e6","set-b4":"632935c60550","dev-f3":"7637f97dbacb","dev-b3":"03f1b164efdc","dev-f4":"213233dd113f","dev-b4":"207e6c5b0c1c","dev-f5":"51e72759ebc3","dev-b5":"402d38a29bf9"};
 let curCard=0;
 const lightThemes={};
 function loadCard(id,light,priority){
