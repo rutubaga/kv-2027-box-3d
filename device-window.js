@@ -39,7 +39,7 @@ export const DEVICE_DISC_OPTIONS = [
   {id: 'kv', label: 'Золотой диск с тёмной серединой', url: 'tex/discs/kv.webp'},
   {id: 'reflective', label: 'Переливающийся CD', url: 'tex/discs/reflective.webp'},
   {id: 'wreath', label: 'Диск с венком из ёлок и нот', url: 'tex/discs/wreath.webp'},
-  {id: 'dark-vinyl', label: 'Тёмный винил с жёлтой этикеткой', url: 'tex/discs/dark-vinyl.webp?v=6'},
+  {id: 'dark-vinyl', label: 'Тёмный винил с жёлтой этикеткой', url: 'tex/discs/dark-vinyl.webp?v=7'},
   {id: 'photoshop-v21', label: 'Диск с трубой, ёлкой и нотой', url: 'tex/discs/photoshop-v21.webp'},
   {id: 'green-label', label: 'Тёмный винил с зелёной этикеткой и трубами', url: 'tex/discs/green-label.webp'},
   {id: 'gift-box', label: 'Диск с коробкой и игрушками', url: 'tex/discs/gift-box.webp?v=3'},
