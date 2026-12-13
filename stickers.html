@@ -85,7 +85,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {DEVICE_DISC_OPTIONS,createDeviceCenterDisc,createDevicePlateMaterial,createDeviceWindowMaterial} from './device-window.js?v=21';
+import {DEVICE_DISC_OPTIONS,createDeviceCenterDisc,createDevicePlateMaterial,createDeviceWindowMaterial} from './device-window.js?v=22';
 
 const stage=document.querySelector('.stage');
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -180,7 +180,7 @@ function device(v){
 scene.add(device(1));
 
 const discChoices=document.getElementById('discs');
-const previewDiscIds=[initialDisc,'photoshop-v21','money-meditation'];
+const previewDiscIds=[initialDisc,'photoshop-v21','money-meditation','thank-you'];
 const previewDiscs=DEVICE_DISC_OPTIONS.filter(({id})=>previewDiscIds.includes(id));
 for(const {id,label,url} of previewDiscs){
   const button=document.createElement('button');
