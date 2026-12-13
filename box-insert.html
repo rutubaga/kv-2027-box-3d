@@ -47,7 +47,7 @@ if(location.protocol==='file:')location.replace('http://localhost:8765/box-inser
 <script type="module">
 import * as THREE from 'three';
 import {RoomEnvironment} from './vendor/three/RoomEnvironment.js';
-import {DEVICE_DISC_OPTIONS,createDeviceCenterDisc,createDevicePlateMaterial,createDeviceWindowMaterial} from './device-window.js?v=20';
+import {DEVICE_DISC_OPTIONS,createDeviceCenterDisc,createDevicePlateMaterial,createDeviceWindowMaterial} from './device-window.js?v=21';
 
 /* размеры в мм по развёртке: 330×210×65, клапан 65, картон 2 мм */
 const W=330, D=210, H=65, FLAP=65, T=2;
@@ -187,6 +187,7 @@ function setUV(geo,f,W,H,ox,oy){const p=geo.attributes.position,uv=geo.attribute
   for(let i=0;i<p.count;i++){const [a,b]=f(p.getX(i),p.getY(i));uv.setXY(i,(a+ox)/W,1-(b+oy)/H)}uv.needsUpdate=true;return geo}
 const illustratedDisc=DEVICE_DISC_OPTIONS.find(({id})=>id==='photoshop-v21');
 const vinylDisc=DEVICE_DISC_OPTIONS.find(({id})=>id==='dark-vinyl');
+const meditationDisc=DEVICE_DISC_OPTIONS.find(({id})=>id==='money-meditation');
 const centerDisc=createDeviceCenterDisc(THREE,illustratedDisc.id);
 function device(v){
   const g=new THREE.Group();
@@ -300,7 +301,7 @@ function layoutCards(){
 }
 const cardStatus=document.getElementById('cardStatus');
 const deviceDiscs=document.getElementById('deviceDiscs');
-for(const {id,label,url} of [illustratedDisc,vinylDisc]){
+for(const {id,label,url} of [illustratedDisc,vinylDisc,meditationDisc]){
   const button=document.createElement('button');
   button.className='device-disc-choice';
   button.title=label;
