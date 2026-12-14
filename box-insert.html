@@ -244,6 +244,8 @@ const mFoam=new THREE.MeshStandardMaterial({color:0x161616,roughness:.92,metalne
 const mDiscEdge=new THREE.MeshStandardMaterial({color:0xD9D6CF,roughness:.4});
 // Гнёзда слева направо, от заднего ряда к переднему.
 const trayDiscUrls=[
+  thankYouDisc.url,
+  meditationDisc.url,
   'tex/discs/a-new-year-starts-tonight.webp?v=1412',
   'tex/discs/a-wonderful-new-years-eve.webp?v=1412',
   'tex/discs/goodbye-old-year.webp?v=1412',
@@ -251,8 +253,6 @@ const trayDiscUrls=[
   'tex/discs/kiss-me-when-the-clock-strikes.webp?v=1412',
   'tex/discs/no-better-time-than-tonight.webp?v=1412',
   'tex/discs/one-more-wish.webp?v=1412',
-  thankYouDisc.url,
-  meditationDisc.url,
 ];
 const trayDiscMaterials=trayDiscUrls.map(url=>[
   mDiscEdge,
