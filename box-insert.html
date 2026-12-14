@@ -47,7 +47,7 @@ if(location.protocol==='file:')location.replace('http://localhost:8765/box-inser
 <script type="module">
 import * as THREE from 'three';
 import {RoomEnvironment} from './vendor/three/RoomEnvironment.js';
-import {DEVICE_DISC_OPTIONS,createDeviceCenterDisc,createDevicePlateMaterial,createDeviceWindowMaterial} from './device-window.js?v=24';
+import {DEVICE_DISC_OPTIONS,createDeviceCenterDisc,createDevicePlateMaterial,createDeviceWindowMaterial} from './device-window.js?v=26';
 
 /* размеры в мм по развёртке: 330×210×65, клапан 65, картон 2 мм */
 const W=330, D=210, H=65, FLAP=65, T=2;
@@ -185,13 +185,12 @@ const mTape=new THREE.MeshStandardMaterial({map:tex('tex/tape-color.webp?v=1'),r
 // UV по координатам шейпа: f(x,y) → [s, d] — s вдоль ленты от старта, d от края фасада, мм
 function setUV(geo,f,W,H,ox,oy){const p=geo.attributes.position,uv=geo.attributes.uv;
   for(let i=0;i<p.count;i++){const [a,b]=f(p.getX(i),p.getY(i));uv.setXY(i,(a+ox)/W,1-(b+oy)/H)}uv.needsUpdate=true;return geo}
-const illustratedDisc=DEVICE_DISC_OPTIONS.find(({id})=>id==='photoshop-v21');
-const vinylDisc=DEVICE_DISC_OPTIONS.find(({id})=>id==='dark-vinyl');
+const vinylDisc=DEVICE_DISC_OPTIONS.find(({id})=>id==='a-new-year-starts-tonight');
 const meditationDisc=DEVICE_DISC_OPTIONS.find(({id})=>id==='money-meditation');
 const thankYouDisc=DEVICE_DISC_OPTIONS.find(({id})=>id==='thank-you');
-const boxDiscOptions=[illustratedDisc,vinylDisc,meditationDisc,thankYouDisc];
+const boxDiscOptions=[vinylDisc,meditationDisc,thankYouDisc];
 const requestedDiscId=new URLSearchParams(location.search).get('disc');
-const initialDisc=boxDiscOptions.find(({id})=>id===requestedDiscId)??illustratedDisc;
+const initialDisc=boxDiscOptions.find(({id})=>id===requestedDiscId)??vinylDisc;
 const centerDisc=createDeviceCenterDisc(THREE,initialDisc.id);
 function device(v){
   const g=new THREE.Group();
@@ -242,12 +241,24 @@ const DEVW=BW+1, DEVL=BL+1;                      // гнездо устройс�
 const gap=((ix1-ix0)-(PITCH*2+2*DR)-DEVW)/3;
 const discCX=ix0+gap+DR+PITCH, devCX=ix1-gap-DEVW/2;
 const mFoam=new THREE.MeshStandardMaterial({color:0x161616,roughness:.92,metalness:0});
-const mPocketDiscFace=new THREE.MeshBasicMaterial({map:tex(illustratedDisc.url),toneMapped:false});
 const mDiscEdge=new THREE.MeshStandardMaterial({color:0xD9D6CF,roughness:.4});
-function trayFaceForDisc(id){
-  return id===meditationDisc.id||id===thankYouDisc.id?mPocketDiscFace:centerDisc.faceMaterial;
-}
-const trayDiscMaterials=[mDiscEdge,trayFaceForDisc(initialDisc.id),mDiscEdge];
+// Гнёзда слева направо, от заднего ряда к переднему.
+const trayDiscUrls=[
+  'tex/discs/a-new-year-starts-tonight.webp?v=1412',
+  'tex/discs/a-wonderful-new-years-eve.webp?v=1412',
+  'tex/discs/goodbye-old-year.webp?v=1412',
+  'tex/discs/here-comes-the-new-year.webp?v=1412',
+  'tex/discs/kiss-me-when-the-clock-strikes.webp?v=1412',
+  'tex/discs/no-better-time-than-tonight.webp?v=1412',
+  'tex/discs/one-more-wish.webp?v=1412',
+  thankYouDisc.url,
+  meditationDisc.url,
+];
+const trayDiscMaterials=trayDiscUrls.map(url=>[
+  mDiscEdge,
+  new THREE.MeshBasicMaterial({map:tex(url),toneMapped:false}),
+  mDiscEdge,
+]);
 {
   const s=rect(ix0,-iz1,ix1,-iz0);               // шейп в (x, −z)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const h=new THREE.Path();h.absarc(discCX+i*PITCH,-(j*PITCH),DR,0,Math.PI*2,true);s.holes.push(h)}
@@ -257,10 +268,10 @@ const trayDiscMaterials=[mDiscEdge,trayFaceForDisc(initialDisc.id),mDiscEdge];
   // дно гнёзд и диски
   const trayDiscGeometry=new THREE.CylinderGeometry(25.5,25.5,3,64);
   trayDiscGeometry.rotateY(Math.PI/2);
-  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
-    const x=discCX+i*PITCH, z=j*PITCH;
+  for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+    const x=discCX+(col-1)*PITCH, z=(row-1)*PITCH;
     const fl=new THREE.Mesh(new THREE.CylinderGeometry(DR+.2,DR+.2,IN_H-6,48),mFoam);fl.position.set(x,T+(IN_H-6)/2,z);fl.receiveShadow=true;box.add(fl);
-    const d=new THREE.Mesh(trayDiscGeometry,trayDiscMaterials);d.position.set(x,T+IN_H-6+1.5,z);d.castShadow=d.receiveShadow=true;box.add(d);
+    const d=new THREE.Mesh(trayDiscGeometry,trayDiscMaterials[row*3+col]);d.position.set(x,T+IN_H-6+1.5,z);d.castShadow=d.receiveShadow=true;box.add(d);
   }
 }
 // Устройство фасадом вверх, верх фасада — к петле крышки.
@@ -322,7 +333,6 @@ for(const {id,label,url} of boxDiscOptions){
   deviceDiscs.append(button);
   button.onclick=async()=>{
     if(!await centerDisc.selectDesign(id))return;
-    trayDiscMaterials[1]=trayFaceForDisc(id);
     for(const choice of deviceDiscs.children){
       choice.setAttribute('aria-pressed',String(choice===button));
     }
